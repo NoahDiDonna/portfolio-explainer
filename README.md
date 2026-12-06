@@ -8,14 +8,11 @@
 They pick a portfolio from a dropdown. They see its current holdings (shares, latest price, value, gain or
 loss), and a short plain-English explanation of the portfolio. The answer changes with the portfolio they choose.
 
-**Which table holds real data.** `closing_prices` holds real daily closing prices from Yahoo Finance, loaded by my Python script `db/load_prices.py`
-using the `yfinance` library (https://pypi.org/project/yfinance/). I will open the data and check that every ticker returns prices before I build on it
-(crypto uses tickers like `BTC-USD`). Members, portfolios and trades stay as the data I generated.
+**Which table holds real data.** `closing_prices` will hold daily closing prices fetched from Yahoo Finance with the `yfinance` Python library by `db/load_prices.py`. The script will map each ticker to its `asset_id` and save rows to `db/data/closing_prices.csv`. Source: [Yahoo Finance](https://finance.yahoo.com/). I will record the download date here after the first successful fetch. Members, portfolios, assets, ticker mappings and trades will remain generated data. The current prices are still simulated until the loader is implemented and run.
 
-**Which tables the answer comes from.** `trades`, `assets` and `closing_prices`. Trades link to assets by `asset_id` and to portfolios by `portfolio_id`, and closing prices link to assets by `asset_id`. One query
-joins them to compute each holding's shares and latest value.
+**Which tables the answer comes from.** `trades`, `portfolios`, `assets` and `closing_prices`. The query matches trades to portfolios by `portfolio_id` and assets by `asset_id`, adds buy quantities and subtracts sell quantities for each holding, then uses that asset's latest closing price to calculate its value. Trades must use dates for which a closing-price row exists.
 
-**What the AI step does.** It reads the holdings result for the chosen portfolio and explains it in 3-4 plain sentences: the biggest holding, the
+**What the AI step does.** It receives the selected portfolio's calculated holdings—not the full database or the price API response—and explains them in 3-4 plain sentences: the biggest holding, the
 sector mix, and whether it is up or down. A fixed template can't describe a different mix of holdings each time. It uses the OpenRouter key from the
 instructor, never my Babson key.
 
