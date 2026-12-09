@@ -65,7 +65,7 @@ The summary facts are calculated in [`build_ai_summary`](./app.py#L408), and the
 
 ## 6. The verification question
 
-The first AI output I did not accept was unclear: the displayed text joined words and numbers together (for example, `Cryptoat 98.7527,533`). I changed the AI step to send qualitative facts instead of raw amounts and to reject responses containing digits, dollar signs, or percentages. The expanded summary now describes the top holdings, group mix, and strongest gain and largest loss contributors. After redeploying, I still need to check those names and the overall direction against the holdings table and Python-versus-SQL check, then record that result here.
+The first AI output I did not accept was unclear: the displayed text joined words and numbers together (for example, `Cryptoat 98.7527,533`). Later, Portfolio 1's AI response was rejected by the same number-safety check. I found that the prompt included the portfolio label, which contains a digit, even though the model only needs the calculated holdings. I removed that label from the AI request and verified locally with a mocked response that the request no longer includes it. After redeploying, I still need to check the actual explanation's top holdings, group mix, gain and loss contributors, and overall direction against the holdings table.
 
 ## 7. Going Further
 

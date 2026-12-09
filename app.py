@@ -488,7 +488,7 @@ def _():
             "overall_performance": performance,
         }
 
-    def request_ai_explanation(portfolio_name, summary):
+    def request_ai_explanation(summary):
         api_key = os.getenv("OPENROUTER_API_KEY")
         if not api_key:
             return None
@@ -531,7 +531,7 @@ def _():
                     {
                         "role": "user",
                         "content": (
-                            f"Portfolio: {portfolio_name}. Calculated facts: "
+                            "Calculated portfolio facts: "
                             f"{json.dumps(summary)}"
                         ),
                     },
@@ -806,22 +806,14 @@ def _(
     holdings,
     mo,
     portfolio_picker,
-    portfolio_rows,
     request_ai_explanation,
     requests,
 ):
     if not holdings or portfolio_picker is None:
         ai_view = mo.md("No positive holdings are available for an explanation.")
     else:
-        selected_portfolio_name = ""
-        for _portfolio_id, _portfolio_name in portfolio_rows:
-            if _portfolio_id == portfolio_picker.value:
-                selected_portfolio_name = _portfolio_name
-                break
-
         try:
             explanation = request_ai_explanation(
-                selected_portfolio_name,
                 build_ai_summary(holdings),
             )
             if explanation is None:
