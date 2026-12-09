@@ -409,10 +409,27 @@ def _():
         total_market_value = Decimal("0")
         total_gain_loss = Decimal("0")
         sector_values = {}
+        top_holdings = []
+        strongest_gain_name = ""
+        strongest_gain_value = Decimal("0")
+        largest_loss_name = ""
+        largest_loss_value = Decimal("0")
 
-        for holding in holdings:
+        for holding_index in range(len(holdings)):
+            holding = holdings[holding_index]
             total_market_value += holding["market_value"]
             total_gain_loss += holding["gain_loss"]
+
+            if holding_index < 3:
+                top_holdings.append(holding["asset_name"])
+
+            if holding["gain_loss"] > strongest_gain_value:
+                strongest_gain_name = holding["asset_name"]
+                strongest_gain_value = holding["gain_loss"]
+            if holding["gain_loss"] < largest_loss_value:
+                largest_loss_name = holding["asset_name"]
+                largest_loss_value = holding["gain_loss"]
+
             sector_name = holding["sector"] or holding["asset_type"]
             if sector_name not in sector_values:
                 sector_values[sector_name] = Decimal("0")
@@ -435,6 +452,22 @@ def _():
         else:
             concentration = "spread across groups"
 
+        group_mix = []
+        for sector_name, sector_value in sector_values.items():
+            sector_share = sector_value / total_market_value
+            if sector_share >= Decimal("0.50"):
+                share_description = "dominant share"
+            elif sector_share >= Decimal("0.25"):
+                share_description = "substantial share"
+            elif sector_share >= Decimal("0.10"):
+                share_description = "meaningful share"
+            else:
+                share_description = "smaller share"
+            group_mix.append({
+                "group": sector_name,
+                "weight": share_description,
+            })
+
         if total_gain_loss > 0:
             performance = "up"
         elif total_gain_loss < 0:
@@ -443,10 +476,16 @@ def _():
             performance = "about even"
 
         return {
-            "largest_holding": holdings[0]["asset_name"],
-            "dominant_group": dominant_sector,
+            "top_holdings_by_market_value": top_holdings,
+            "asset_group_mix": group_mix,
             "concentration": concentration,
-            "performance": performance,
+            "strongest_gain_contributor": (
+                strongest_gain_name or "none among open holdings"
+            ),
+            "largest_loss_contributor": (
+                largest_loss_name or "none among open holdings"
+            ),
+            "overall_performance": performance,
         }
 
     def request_ai_explanation(portfolio_name, summary):
@@ -465,22 +504,28 @@ def _():
                 "model": "deepseek/deepseek-v4.1-flash-1017",
                 "reasoning": {"effort": "none"},
                 "temperature": 0.2,
-                "max_tokens": 220,
+                "max_tokens": 320,
                 "messages": [
                     {
                         "role": "system",
                         "content": (
-                            "Write exactly 3 short sentences for a new investor. "
+                            "Write exactly 5 short, useful sentences for a new "
+                            "investor. "
                             "Use plain text, not Markdown. Use only the supplied "
                             "facts. The first sentence must say these are "
                             "illustrative sample trades, not investment advice. "
-                            "The second must name the largest holding and "
-                            "describe the dominant group and its concentration. "
-                            "The third must say whether the portfolio is up, "
-                            "down, or about even versus sample trade costs. "
+                            "The second must name the top holdings in order, "
+                            "starting with the largest. The third must describe "
+                            "the asset-group mix and concentration. The fourth "
+                            "must name the strongest gain contributor and the "
+                            "largest loss contributor among open holdings; if "
+                            "either does not exist, say so. The fifth must say "
+                            "whether the open portfolio is up, down, or about "
+                            "even compared with sample trade costs. "
                             "Do not include digits, dollar amounts, percentages, "
                             "predictions, or any other claims. Use normal spaces "
-                            "and punctuation."
+                            "and punctuation. Keep the explanation specific to "
+                            "the provided portfolio facts."
                         ),
                     },
                     {
