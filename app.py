@@ -243,7 +243,7 @@ def _():
                 "X-Title": "Portfolio Explainer",
             },
             json={
-                "model": "openai/gpt-4o-mini",
+                "model": "deepseek/deepseek-v4.1-flash-1017",
                 "temperature": 0.2,
                 "max_tokens": 220,
                 "messages": [

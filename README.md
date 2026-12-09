@@ -1,6 +1,6 @@
 # Portfolio Explainer
 
-## The Plan
+## 1. The Plan
 
 **Who will use it.** A new investor who wants a plain-English view of a sample stock, ETF, and crypto portfolio, such as a friend or family member who invests.
 
@@ -12,30 +12,37 @@
 
 **What the AI step does.** It receives a small summary of the selected portfolio's calculated holdings—not the full database or the price API response—and explains the largest holding, sector mix, and gain or loss in 3-4 plain sentences. A fixed template cannot explain each different portfolio mix. The app reads `OPENROUTER_API_KEY` from the environment; the key belongs in `.env` locally or Render settings, never in the code.
 
-## How to use it
+## 2. How to use it
 
-1. Install the project dependencies with `uv sync`.
-2. Rebuild the database from the committed CSV files with `uv run python db/build.py`.
-3. Run the app locally with `uv run marimo run app.py`.
-4. To refresh market prices, run `uv run python db/load_prices.py`, then rebuild the database.
+**Product:** [Open Portfolio Explainer on Render](https://portfolio-explainer.onrender.com). Choose a sample portfolio from the dropdown to see holdings, latest prices, illustrative gains or losses, and a chart. The trades are generated examples, not real investor accounts.
+
+**Walkthrough video:** Add the WebEx recording link here after recording it.
+
+To run it locally, install dependencies with `uv sync`, rebuild the database with `uv run python db/build.py`, and start the app with `uv run marimo run app.py`. To refresh real prices, run `uv run python db/load_prices.py`, then rebuild the database.
 
 For Render, use build command `uv sync --frozen && uv run python db/build.py` and start command:
 
 `uv run marimo run app.py --host 0.0.0.0 --port $PORT --headless`
 
-Set `OPENROUTER_API_KEY` in Render's environment settings. The app still shows portfolio results without the key, but its AI explanation requires the key.
+Set `OPENROUTER_API_KEY` in Render's environment settings. The app requests `deepseek/deepseek-v4.1-flash-1017` through OpenRouter, the model specified for the class key. After pushing code changes, wait for Render to redeploy and confirm that the app displays an AI explanation.
 
-## The person who tried it
+## 3. The person who tried it
 
-Still to complete: after deployment, ask a real person outside the course to choose a sample portfolio. Record their role, what they did, and a question they asked. I have not invented a tester or their feedback.
+Still to complete: ask a real person outside the course to try the live app, then replace this note with:
 
-## How I know these numbers are right
+- **Who they are (role):** [fill in after asking them]
+- **What they tried:** [fill in what they selected or did]
+- **A question they asked:** [write their actual question]
+
+I have not invented a tester or their feedback.
+
+## 4. How I know these numbers are right
 
 The **Check the market-value calculation** cell in [`app.py`](./app.py#L423) re-adds each holding's units multiplied by its latest closing price with a Python loop. It compares that total with the SQL result to the nearest cent and displays whether they agree.
 
-## The SQL join and AI step
+## 5. The SQL join and AI step
 
-The full query is in [`read_holdings`](./app.py#L45), which feeds the Current holdings output. Its join structure is:
+The full query is in [`read_holdings`](./app.py#L45), which feeds the Current holdings output. I wrote it to connect sample trades to their portfolio and asset, calculate units remaining after buys and sells, and add each asset's latest real closing price. Its join structure is:
 
 ```sql
 FROM signed_trades AS t
@@ -54,12 +61,12 @@ The query first treats buys as positive units and sells as negative units. `late
 - Rows before joining assets: 302; after: 302.
 - Rows before joining latest prices: 302; after: 302.
 
-The AI request is defined in [`request_ai_explanation`](./app.py#L233) and displayed in the [AI explanation cell](./app.py#L477). The app calculates the largest holding, market-value mix by sector, total market value, and gain or loss, then sends only that small summary to OpenRouter. The model turns those numbers into 3-4 plain-English sentences; its instructions say to use only the supplied facts, not give investment advice, and identify the trades as illustrative. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code.
+The AI request is defined in [`request_ai_explanation`](./app.py#L233) and displayed in the [AI explanation cell](./app.py#L477). I calculate the largest holding, market-value mix by sector, total market value, and gain or loss, then send only that summary to OpenRouter. The model is meant to turn those numbers into 3-4 plain-English sentences. I ask it to use only the supplied facts, avoid investment advice, and say that the trades are illustrative. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. The first Render request used the wrong model and returned HTTP 404; this code now uses the model specified for the class key. I still need to verify the updated AI response after redeployment.
 
-## The verification question
+## 6. The verification question
 
-Still to complete after running the AI step with a configured key: record one claim from the AI output and how it was checked against the displayed holdings and calculations. If the AI is correct on the first try, record that verification instead. No AI output has been claimed or fabricated here.
+The first Render attempt returned HTTP 404 instead of an AI explanation, so there was no AI claim to verify. After the updated model is live, record one actual AI claim here, how it was checked against the displayed holdings and calculations, and what was corrected if needed. If the AI gets it right on the first try, explain how that claim was independently checked.
 
-## Going further
+## 7. Going Further
 
-The app also charts the selected portfolio's asset values and includes sale proceeds and fees when calculating illustrative gain or loss. The Python-versus-SQL market-value check runs in the app, and the join row-count audit makes changes in joined row counts visible.
+Beyond the minimum, I added a bar chart of the selected portfolio's market values and a Python script that refreshes the real Yahoo Finance closing-price table (`uv run python db/load_prices.py`). I also added a visible row-count audit for the SQL joins. The price refresh is manual: run the loader and rebuild the database to include newer prices. In the first downloaded dataset, 3,578 rows were loaded for 12 tickers and 0 missing-close rows were skipped.
