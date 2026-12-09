@@ -223,6 +223,7 @@ def _(mo):
 def _():
     import json
     import os
+    import re
     from decimal import Decimal
     from pathlib import Path
 
@@ -488,6 +489,37 @@ def _():
             "overall_performance": performance,
         }
 
+    def build_safe_ai_explanation(summary):
+        top_names = []
+        for holding_name in summary["top_holdings_by_market_value"]:
+            top_names.append(holding_name)
+        if top_names:
+            top_names_text = ", ".join(top_names)
+        else:
+            top_names_text = "no open holdings"
+
+        group_descriptions = []
+        for group in summary["asset_group_mix"]:
+            group_descriptions.append(
+                f"{group['group']} ({group['weight']})"
+            )
+        if group_descriptions:
+            group_mix_text = "; ".join(group_descriptions)
+        else:
+            group_mix_text = "no asset groups available"
+
+        return " ".join([
+            "These are illustrative sample trades, not investment advice.",
+            f"The largest holdings by market value are {top_names_text}.",
+            f"The asset mix is {group_mix_text} and is "
+            f"{summary['concentration']}.",
+            f"The strongest gain contributor is "
+            f"{summary['strongest_gain_contributor']}, while the largest "
+            f"loss contributor is {summary['largest_loss_contributor']}.",
+            f"Overall, the open holdings are "
+            f"{summary['overall_performance']} compared with sample trade costs.",
+        ])
+
     def request_ai_explanation(summary):
         api_key = os.getenv("OPENROUTER_API_KEY")
         if not api_key:
@@ -558,7 +590,11 @@ def _():
                     "OpenRouter returned no explanation text "
                     f"(finish reason: {finish_reason})."
                 )
-            content = content.strip()
+            content = re.sub(
+                r"(?m)^\s*\d+[.)]\s*",
+                "",
+                content,
+            ).strip()
 
             has_numeric_content = False
             for character in content:
@@ -569,11 +605,12 @@ def _():
             if has_numeric_content:
                 if attempt == 0:
                     continue
-                raise ValueError(
-                    "The explanation still included a number after one retry."
-                )
+                return {
+                    "text": build_safe_ai_explanation(summary),
+                    "used_fallback": True,
+                }
 
-            return content
+            return {"text": content, "used_fallback": False}
 
     def money(value):
         if value < 0:
@@ -836,8 +873,23 @@ def _(
                     "environment settings.",
                     kind="warn",
                 )
+            elif explanation["used_fallback"]:
+                ai_view = mo.vstack([
+                    mo.callout(
+                        "The model kept adding numeric text after a retry, so "
+                        "this explanation uses the calculated portfolio facts "
+                        "instead.",
+                        kind="warn",
+                    ),
+                    mo.md(
+                        "### Portfolio explanation\n\n"
+                        f"{explanation['text']}"
+                    ),
+                ])
             else:
-                ai_view = mo.md(f"### AI explanation\n\n{explanation}")
+                ai_view = mo.md(
+                    f"### AI explanation\n\n{explanation['text']}"
+                )
         except requests.RequestException as error:
             if error.response is None:
                 status = "network error"
