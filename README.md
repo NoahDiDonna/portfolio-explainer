@@ -38,11 +38,11 @@ I have not invented a tester or their feedback.
 
 ## 4. How I know these numbers are right
 
-The **Check the market-value calculation** cell in [`app.py`](./app.py#L464) re-adds each holding's units multiplied by its latest closing price with a Python loop. It compares that total with the SQL result to the nearest cent and displays whether they agree.
+The **Check the market-value calculation** cell in [`app.py`](./app.py#L736) re-adds each holding's units multiplied by its latest closing price with a Python loop. It compares that total with the SQL result to the nearest cent and displays whether they agree.
 
 ## 5. The SQL join and AI step
 
-The full query is in [`read_holdings`](./app.py#L45), which feeds the Current holdings output. I wrote it to connect sample trades to their portfolio and asset, calculate units remaining after buys and sells, and add each asset's latest real closing price. Its join structure is:
+The full query is in [`read_holdings`](./app.py#L247), which feeds the Current holdings output. I wrote it to connect sample trades to their portfolio and asset, calculate units remaining after buys and sells, and add each asset's latest real closing price. Its join structure is:
 
 ```sql
 FROM signed_trades AS t
@@ -61,7 +61,7 @@ The query first treats buys as positive units and sells as negative units. `late
 - Rows before joining assets: 302; after: 302.
 - Rows before joining latest prices: 302; after: 302.
 
-The summary facts are calculated in [`build_ai_summary`](./app.py#L206), and the request is sent by [`request_ai_explanation`](./app.py#L250) and displayed in the [AI explanation cell](./app.py#L487). I calculate the largest holding, dominant asset group, concentration, and whether the portfolio is up, down, or about even compared with sample trade costs. I send those qualitative facts to OpenRouter, not the full database or exact dollar amounts. The model is asked for three plain-text sentences and is told not to include numbers, percentages, advice, or facts that are not in the summary. The app rejects an AI response containing digits, dollar signs, or percent signs; exact numeric results stay in the holdings table and Python-versus-SQL check. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. After the model's default reasoning used the earlier small token budget, the app disabled reasoning for this short summary. I still need to verify the new response after redeployment.
+The summary facts are calculated in [`build_ai_summary`](./app.py#L408), and the request is sent by [`request_ai_explanation`](./app.py#L452) and displayed in the [AI explanation cell](./app.py#L759). I calculate the largest holding, dominant asset group, concentration, and whether the portfolio is up, down, or about even compared with sample trade costs. I send those qualitative facts to OpenRouter, not the full database or exact dollar amounts. The model is asked for three plain-text sentences and is told not to include numbers, percentages, advice, or facts that are not in the summary. The app rejects an AI response containing digits, dollar signs, or percent signs; exact numeric results stay in the holdings table and Python-versus-SQL check. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. After the model's default reasoning used the earlier small token budget, the app disabled reasoning for this short summary. I still need to verify the new response after redeployment.
 
 ## 6. The verification question
 

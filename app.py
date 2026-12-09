@@ -1,18 +1,220 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium")
+app = marimo.App(width="full")
 
 
 @app.cell
 def _(mo):
-    mo.md("""
-    # Portfolio Explainer
+    mo.Html("""
+    <style>
+    body.light {
+        background: #f3f6fb !important;
+    }
 
-    Choose an illustrative sample portfolio to see its holdings, current market
-    values, and an AI-written explanation. Sample trades are generated for this
-    project; only the closing prices come from Yahoo Finance. This is an
-    educational example, not investment advice.
+    #root {
+        background: #f3f6fb;
+        color: #172b4d;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    #root .marimo-cell {
+        box-sizing: border-box;
+        max-width: 1160px;
+        width: calc(100% - 48px);
+        margin: 0 auto;
+        background: transparent !important;
+    }
+
+    #root .marimo-cell:not(.empty) .output-area {
+        box-sizing: border-box;
+        margin: 14px 0;
+        padding: 24px;
+        overflow: visible;
+        background: #ffffff;
+        border: 1px solid #dce5ef;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(16, 42, 67, 0.06);
+    }
+
+    #root .marimo-cell:has(.portfolio-hero) .output-area {
+        margin-top: 24px;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 16px 36px rgba(16, 42, 67, 0.14);
+    }
+
+    #root .marimo-cell:has(.portfolio-hero) .output {
+        margin: 0;
+    }
+
+    .portfolio-hero {
+        padding: 38px 42px;
+        color: #ffffff;
+        background: linear-gradient(120deg, #102a43 0%, #174e67 66%, #137c78 100%);
+    }
+
+    .portfolio-hero__eyebrow {
+        margin-bottom: 12px;
+        color: #8de2d1;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .portfolio-hero h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        letter-spacing: -0.04em;
+    }
+
+    #root .portfolio-hero p {
+        max-width: 720px;
+        margin: 12px 0 0;
+        color: #eaf3f8;
+        font-size: 1rem;
+        line-height: 1.65;
+    }
+
+    .portfolio-hero__note {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 7px 12px;
+        color: #d7fff4;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        font-size: 0.82rem;
+    }
+
+    #root h2,
+    #root h3 {
+        margin: 0 0 16px;
+        color: #17324d;
+        font-family: inherit;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    #root p {
+        color: #5d6e81;
+        line-height: 1.6;
+    }
+
+    .portfolio-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .portfolio-metric {
+        min-width: 0;
+        padding: 18px 20px;
+        background: #f7fafc;
+        border: 1px solid #e3ebf2;
+        border-radius: 14px;
+    }
+
+    .portfolio-metric__label {
+        display: block;
+        color: #64788b;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+    }
+
+    .portfolio-metric__value {
+        display: block;
+        margin-top: 8px;
+        color: #17324d;
+        font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        overflow-wrap: anywhere;
+    }
+
+    .portfolio-metric__value--positive {
+        color: #087f6e;
+    }
+
+    .portfolio-metric__value--negative {
+        color: #b54747;
+    }
+
+    .portfolio-metric__hint {
+        display: block;
+        margin-top: 4px;
+        color: #718196;
+        font-size: 0.8rem;
+    }
+
+    #root .portfolio-caption {
+        margin: 8px 0;
+        color: #718196;
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    #root .marimo-cell table {
+        border-color: #e3ebf2;
+        font-size: 0.92rem;
+    }
+
+    #root .marimo-cell th {
+        color: #40576d;
+        background: #f5f8fb;
+        font-weight: 700;
+    }
+
+    #root button {
+        border-radius: 10px;
+    }
+
+    #root input:focus-visible,
+    #root button:focus-visible {
+        outline: 3px solid #72d6c5;
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 700px) {
+        #root .marimo-cell {
+            width: calc(100% - 24px);
+        }
+
+        #root .marimo-cell:not(.empty) .output-area {
+            margin: 9px 0;
+            padding: 17px;
+            border-radius: 15px;
+        }
+
+        #root .marimo-cell:has(.portfolio-hero) .output-area {
+            padding: 0;
+        }
+
+        .portfolio-hero {
+            padding: 28px 24px;
+        }
+
+        .portfolio-metrics {
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+    }
+    </style>
+    <section class="portfolio-hero">
+        <div class="portfolio-hero__eyebrow">Investment dashboard</div>
+        <h1>Portfolio Explainer</h1>
+        <p>Explore sample holdings with real market closing prices. Choose a portfolio to see its current value, performance, and a plain-English summary.</p>
+        <div class="portfolio-hero__note">Illustrative trades only - not investment advice</div>
+    </section>
     """)
     return
 
@@ -316,6 +518,8 @@ def _():
         return content
 
     def money(value):
+        if value < 0:
+            return f"-${-value:,.2f}"
         return f"${value:,.2f}"
 
     return (
@@ -361,7 +565,7 @@ def _(mo, read_portfolios):
 
 
 @app.cell
-def _(count_closed_positions, mo, money, portfolio_picker, read_holdings):
+def _(count_closed_positions, Decimal, mo, money, portfolio_picker, read_holdings):
     if portfolio_picker is None:
         holdings = []
         closed_position_count = 0
@@ -374,9 +578,14 @@ def _(count_closed_positions, mo, money, portfolio_picker, read_holdings):
             "This sample portfolio has no positive holdings to display.",
             kind="warn",
         )
+        portfolio_metrics_view = mo.md("No portfolio summary is available.")
     else:
+        portfolio_total_value = Decimal("0")
+        portfolio_total_gain_loss = Decimal("0")
         holdings_table_rows = []
         for _holding in holdings:
+            portfolio_total_value += _holding["market_value"]
+            portfolio_total_gain_loss += _holding["gain_loss"]
             holdings_table_rows.append({
                 "Asset": _holding["asset_name"],
                 "Type": _holding["asset_type"],
@@ -392,13 +601,56 @@ def _(count_closed_positions, mo, money, portfolio_picker, read_holdings):
                     else f"{_holding['gain_loss_percent']:.1f}%"
                 ),
             })
-        holdings_view = mo.ui.table(holdings_table_rows, selection=None)
+        holdings_view = mo.ui.table(
+            holdings_table_rows,
+            selection=None,
+            show_data_types=False,
+            page_size=10,
+        )
 
-    closed_position_note = mo.md(
-        f"Excluded from the holdings table: {closed_position_count} "
-        "sample asset positions with zero or negative units."
+        if portfolio_total_gain_loss < 0:
+            portfolio_gain_loss_class = "portfolio-metric__value--negative"
+            portfolio_gain_loss_display = (
+                f"-{money(-portfolio_total_gain_loss)}"
+            )
+        else:
+            portfolio_gain_loss_class = "portfolio-metric__value--positive"
+            portfolio_gain_loss_display = money(portfolio_total_gain_loss)
+
+        portfolio_metrics_view = mo.Html(f"""
+        <div class="portfolio-metrics">
+            <div class="portfolio-metric">
+                <span class="portfolio-metric__label">Current value</span>
+                <strong class="portfolio-metric__value">{money(portfolio_total_value)}</strong>
+                <span class="portfolio-metric__hint">Using latest available closes</span>
+            </div>
+            <div class="portfolio-metric">
+                <span class="portfolio-metric__label">Illustrative gain / loss</span>
+                <strong class="portfolio-metric__value {portfolio_gain_loss_class}">{portfolio_gain_loss_display}</strong>
+                <span class="portfolio-metric__hint">Compared with sample trade costs</span>
+            </div>
+            <div class="portfolio-metric">
+                <span class="portfolio-metric__label">Open holdings</span>
+                <strong class="portfolio-metric__value">{len(holdings)}</strong>
+                <span class="portfolio-metric__hint">Positive positions in this sample</span>
+            </div>
+        </div>
+        """)
+
+    closed_position_note = mo.Html(
+        f'<p class="portfolio-caption">Excluded from the holdings table: '
+        f'{closed_position_count} sample asset positions with zero or '
+        "negative units.</p>"
     )
-    mo.vstack([holdings_view, closed_position_note])
+    mo.vstack(
+        [
+            portfolio_metrics_view,
+            mo.md("### Holdings"),
+            holdings_view,
+            closed_position_note,
+        ],
+        gap=0.8,
+    )
     return closed_position_count, holdings, holdings_view
 
 
@@ -413,18 +665,38 @@ def _(alt, holdings, mo):
             })
         holdings_chart = (
             alt.Chart(alt.Data(values=chart_rows))
-            .mark_bar()
+            .mark_bar(color="#168b83")
             .encode(
-                x=alt.X("Market value:Q", title="Market value ($)"),
+                x=alt.X(
+                    "Market value:Q",
+                    title="Market value",
+                    axis=alt.Axis(format="$,.0f"),
+                ),
                 y=alt.Y("Asset:N", sort="-x", title=None),
-                tooltip=["Asset:N", "Market value:Q"],
+                tooltip=[
+                    "Asset:N",
+                    alt.Tooltip("Market value:Q", format="$,.2f"),
+                ],
             )
             .properties(title="Current value by asset")
+            .configure_view(stroke=None)
+            .configure_axis(
+                labelColor="#52677b",
+                titleColor="#40576d",
+                gridColor="#e7edf3",
+                domainColor="#cbd6e1",
+            )
+            .configure_title(
+                color="#17324d",
+                anchor="start",
+                fontSize=16,
+            )
         )
         holdings_chart_view = mo.vstack([
-            mo.md(
+            mo.Html(
+                '<p class="portfolio-caption">'
                 f"Chart values converted from Decimal to numeric for "
-                f"{len(chart_rows)} displayed holdings."
+                f'{len(chart_rows)} displayed holdings.</p>'
             ),
             holdings_chart,
         ])
