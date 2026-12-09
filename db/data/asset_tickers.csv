@@ -9,5 +9,5 @@ ticker_history_id,asset_id,ticker,effective_start_date,effective_end_date
 8,8,SPY,2025-11-01,
 9,9,QQQ,2025-11-01,
 10,10,VTI,2025-11-01,
-11,11,BTC,2025-11-01,
-12,12,ETH,2025-11-01,
+11,11,BTC-USD,2025-11-01,
+12,12,ETH-USD,2025-11-01,

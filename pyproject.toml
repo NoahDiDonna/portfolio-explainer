@@ -1,13 +1,15 @@
 [project]
-name = "project"
+name = "portfolio-explainer"
 version = "0.1.0"
-description = "Add your description here"
+description = "A marimo app that explains sample portfolios with real market prices."
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "altair>=6.3.0",
     "duckdb>=1.5.6",
     "marimo[recommended]",
     "matplotlib>=3.11.2",
     "python-dotenv",
     "requests",
+    "yfinance>=1.8.0",
 ]
