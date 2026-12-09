@@ -244,6 +244,7 @@ def _():
             },
             json={
                 "model": "deepseek/deepseek-v4.1-flash-1017",
+                "reasoning": {"effort": "none"},
                 "temperature": 0.2,
                 "max_tokens": 220,
                 "messages": [
@@ -270,9 +271,18 @@ def _():
         response.raise_for_status()
         payload = response.json()
         choices = payload.get("choices")
-        if not choices or not choices[0].get("message", {}).get("content"):
-            raise ValueError("OpenRouter returned no explanation text.")
-        return choices[0]["message"]["content"].strip()
+        if not choices or not isinstance(choices[0], dict):
+            raise ValueError("OpenRouter returned no completion choices.")
+
+        message = choices[0].get("message") or {}
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            finish_reason = choices[0].get("finish_reason") or "unknown"
+            raise ValueError(
+                "OpenRouter returned no explanation text "
+                f"(finish reason: {finish_reason})."
+            )
+        return content.strip()
 
     def money(value):
         return f"${value:,.2f}"
@@ -483,6 +493,11 @@ def _(
             ai_view = mo.callout(
                 f"OpenRouter could not generate the explanation ({status}). "
                 "Check the service logs and try again.",
+                kind="danger",
+            )
+        except ValueError as error:
+            ai_view = mo.callout(
+                f"OpenRouter's response could not be used: {error}",
                 kind="danger",
             )
 

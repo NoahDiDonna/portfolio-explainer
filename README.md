@@ -24,7 +24,7 @@ For Render, use build command `uv sync --frozen && uv run python db/build.py` an
 
 `uv run marimo run app.py --host 0.0.0.0 --port $PORT --headless`
 
-Set `OPENROUTER_API_KEY` in Render's environment settings. The app requests `deepseek/deepseek-v4.1-flash-1017` through OpenRouter, the model specified for the class key. After pushing code changes, wait for Render to redeploy and confirm that the app displays an AI explanation.
+Set `OPENROUTER_API_KEY` in Render's environment settings. The app requests `deepseek/deepseek-v4.1-flash-1017` through OpenRouter, the model specified for the class key. The model's default high reasoning could use the app's 220-token output limit before writing an explanation, so the app now disables reasoning for this short summary. After pushing code changes, wait for Render to redeploy and confirm that the app displays an AI explanation.
 
 ## 3. The person who tried it
 
@@ -61,11 +61,11 @@ The query first treats buys as positive units and sells as negative units. `late
 - Rows before joining assets: 302; after: 302.
 - Rows before joining latest prices: 302; after: 302.
 
-The AI request is defined in [`request_ai_explanation`](./app.py#L233) and displayed in the [AI explanation cell](./app.py#L477). I calculate the largest holding, market-value mix by sector, total market value, and gain or loss, then send only that summary to OpenRouter. The model is meant to turn those numbers into 3-4 plain-English sentences. I ask it to use only the supplied facts, avoid investment advice, and say that the trades are illustrative. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. The first Render request used the wrong model and returned HTTP 404; this code now uses the model specified for the class key. I still need to verify the updated AI response after redeployment.
+The AI request is defined in [`request_ai_explanation`](./app.py#L233) and displayed in the [AI explanation cell](./app.py#L477). I calculate the largest holding, market-value mix by sector, total market value, and gain or loss, then send only that summary to OpenRouter. The model is meant to turn those numbers into 3-4 plain-English sentences. I ask it to use only the supplied facts, avoid investment advice, and say that the trades are illustrative. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. The first deployment returned HTTP 404 with the previous model. After switching to the class model, Render logs showed that the response had no explanation text; the app now disables the model's default reasoning to leave the token budget for the answer. I still need to verify the updated AI response after redeployment.
 
 ## 6. The verification question
 
-The first Render attempt returned HTTP 404 instead of an AI explanation, so there was no AI claim to verify. After the updated model is live, record one actual AI claim here, how it was checked against the displayed holdings and calculations, and what was corrected if needed. If the AI gets it right on the first try, explain how that claim was independently checked.
+The first Render attempt returned HTTP 404, and the next attempt returned no explanation text, so there was no AI claim to verify. After deploying the reasoning-setting change, record one actual AI claim here, how it was checked against the displayed holdings and calculations, and what was corrected if needed. If the AI gets it right on the first try, explain how that claim was independently checked.
 
 ## 7. Going Further
 
