@@ -216,18 +216,35 @@ def _():
                 sector_values[sector_name] = Decimal("0")
             sector_values[sector_name] += holding["market_value"]
 
-        sector_mix = {}
+        dominant_sector = ""
+        dominant_sector_value = Decimal("0")
         for sector_name, sector_value in sector_values.items():
-            sector_mix[sector_name] = (
-                f"{(sector_value / total_market_value * 100):.1f}%"
-            )
+            if sector_value > dominant_sector_value:
+                dominant_sector = sector_name
+                dominant_sector_value = sector_value
+
+        dominant_share = dominant_sector_value / total_market_value
+        if dominant_share >= Decimal("0.90"):
+            concentration = "overwhelmingly concentrated"
+        elif dominant_share >= Decimal("0.75"):
+            concentration = "heavily concentrated"
+        elif dominant_share >= Decimal("0.50"):
+            concentration = "mostly concentrated"
+        else:
+            concentration = "spread across groups"
+
+        if total_gain_loss > 0:
+            performance = "up"
+        elif total_gain_loss < 0:
+            performance = "down"
+        else:
+            performance = "about even"
 
         return {
             "largest_holding": holdings[0]["asset_name"],
-            "largest_holding_market_value": str(holdings[0]["market_value"]),
-            "sector_mix": sector_mix,
-            "total_market_value": str(total_market_value),
-            "total_gain_loss": str(total_gain_loss),
+            "dominant_group": dominant_sector,
+            "concentration": concentration,
+            "performance": performance,
         }
 
     def request_ai_explanation(portfolio_name, summary):
@@ -251,10 +268,17 @@ def _():
                     {
                         "role": "system",
                         "content": (
-                            "Explain the supplied portfolio facts in 3 or 4 "
-                            "plain-English sentences. Use only the supplied "
-                            "facts, do not give investment advice, and state "
-                            "that these are illustrative sample trades."
+                            "Write exactly 3 short sentences for a new investor. "
+                            "Use plain text, not Markdown. Use only the supplied "
+                            "facts. The first sentence must say these are "
+                            "illustrative sample trades, not investment advice. "
+                            "The second must name the largest holding and "
+                            "describe the dominant group and its concentration. "
+                            "The third must say whether the portfolio is up, "
+                            "down, or about even versus sample trade costs. "
+                            "Do not include digits, dollar amounts, percentages, "
+                            "predictions, or any other claims. Use normal spaces "
+                            "and punctuation."
                         ),
                     },
                     {
@@ -282,7 +306,14 @@ def _():
                 "OpenRouter returned no explanation text "
                 f"(finish reason: {finish_reason})."
             )
-        return content.strip()
+        content = content.strip()
+        for character in content:
+            if character.isdigit() or character in "$%":
+                raise ValueError(
+                    "The explanation included a number or symbol that should "
+                    "come from the holdings table instead."
+                )
+        return content
 
     def money(value):
         return f"${value:,.2f}"

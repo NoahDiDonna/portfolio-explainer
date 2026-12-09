@@ -10,7 +10,7 @@
 
 **Which tables the answer comes from.** `trades`, `portfolios`, `assets`, and `closing_prices`. The SQL query joins trades to portfolios by `portfolio_id`, assets by `asset_id`, and each asset's latest real closing price. It adds buy quantities, subtracts sell quantities, and compares each holding's current value with the sample trades' net cash invested. Generated trade dates do not need to be market days because the query uses the latest available closing price, not a price from the trade date.
 
-**What the AI step does.** It receives a small summary of the selected portfolio's calculated holdings—not the full database or the price API response—and explains the largest holding, sector mix, and gain or loss in 3-4 plain sentences. A fixed template cannot explain each different portfolio mix. The app reads `OPENROUTER_API_KEY` from the environment; the key belongs in `.env` locally or Render settings, never in the code.
+**What the AI step does.** It receives a small summary of the selected portfolio's calculated holdings—not the full database or the price API response—and explains the largest holding, the dominant asset group, and whether the portfolio is up or down in three plain sentences. Exact dollar amounts and percentages stay in the calculated holdings table so that the model cannot garble or invent them. A fixed template cannot explain each different portfolio mix. The app reads `OPENROUTER_API_KEY` from the environment; the key belongs in `.env` locally or Render settings, never in the code.
 
 ## 2. How to use it
 
@@ -38,7 +38,7 @@ I have not invented a tester or their feedback.
 
 ## 4. How I know these numbers are right
 
-The **Check the market-value calculation** cell in [`app.py`](./app.py#L423) re-adds each holding's units multiplied by its latest closing price with a Python loop. It compares that total with the SQL result to the nearest cent and displays whether they agree.
+The **Check the market-value calculation** cell in [`app.py`](./app.py#L464) re-adds each holding's units multiplied by its latest closing price with a Python loop. It compares that total with the SQL result to the nearest cent and displays whether they agree.
 
 ## 5. The SQL join and AI step
 
@@ -61,11 +61,11 @@ The query first treats buys as positive units and sells as negative units. `late
 - Rows before joining assets: 302; after: 302.
 - Rows before joining latest prices: 302; after: 302.
 
-The AI request is defined in [`request_ai_explanation`](./app.py#L233) and displayed in the [AI explanation cell](./app.py#L477). I calculate the largest holding, market-value mix by sector, total market value, and gain or loss, then send only that summary to OpenRouter. The model is meant to turn those numbers into 3-4 plain-English sentences. I ask it to use only the supplied facts, avoid investment advice, and say that the trades are illustrative. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. The first deployment returned HTTP 404 with the previous model. After switching to the class model, Render logs showed that the response had no explanation text; the app now disables the model's default reasoning to leave the token budget for the answer. I still need to verify the updated AI response after redeployment.
+The summary facts are calculated in [`build_ai_summary`](./app.py#L206), and the request is sent by [`request_ai_explanation`](./app.py#L250) and displayed in the [AI explanation cell](./app.py#L487). I calculate the largest holding, dominant asset group, concentration, and whether the portfolio is up, down, or about even compared with sample trade costs. I send those qualitative facts to OpenRouter, not the full database or exact dollar amounts. The model is asked for three plain-text sentences and is told not to include numbers, percentages, advice, or facts that are not in the summary. The app rejects an AI response containing digits, dollar signs, or percent signs; exact numeric results stay in the holdings table and Python-versus-SQL check. The API key is read from the environment and sent only in the authorization header, never included in the prompt or source code. After the model's default reasoning used the earlier small token budget, the app disabled reasoning for this short summary. I still need to verify the new response after redeployment.
 
 ## 6. The verification question
 
-The first Render attempt returned HTTP 404, and the next attempt returned no explanation text, so there was no AI claim to verify. After deploying the reasoning-setting change, record one actual AI claim here, how it was checked against the displayed holdings and calculations, and what was corrected if needed. If the AI gets it right on the first try, explain how that claim was independently checked.
+The first AI output I did not accept was unclear: the displayed text joined words and numbers together (for example, `Cryptoat 98.7527,533`). I changed the AI step to send qualitative facts instead of raw amounts and to reject responses containing digits, dollar signs, or percentages. After redeploying, I still need to check that the AI correctly names the largest holding, dominant group, and direction against the holdings table and Python-versus-SQL check, then record that result here.
 
 ## 7. Going Further
 
