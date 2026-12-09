@@ -493,74 +493,87 @@ def _():
         if not api_key:
             return None
 
-        response = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-                "X-Title": "Portfolio Explainer",
-            },
-            json={
-                "model": "deepseek/deepseek-v4.1-flash-1017",
-                "reasoning": {"effort": "none"},
-                "temperature": 0.2,
-                "max_tokens": 320,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "Write exactly 5 short, useful sentences for a new "
-                            "investor. "
-                            "Use plain text, not Markdown. Use only the supplied "
-                            "facts. The first sentence must say these are "
-                            "illustrative sample trades, not investment advice. "
-                            "The second must name the top holdings in order, "
-                            "starting with the largest. The third must describe "
-                            "the asset-group mix and concentration. The fourth "
-                            "must name the strongest gain contributor and the "
-                            "largest loss contributor among open holdings; if "
-                            "either does not exist, say so. The fifth must say "
-                            "whether the open portfolio is up, down, or about "
-                            "even compared with sample trade costs. "
-                            "Do not include digits, dollar amounts, percentages, "
-                            "predictions, or any other claims. Use normal spaces "
-                            "and punctuation. Keep the explanation specific to "
-                            "the provided portfolio facts."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": (
-                            "Calculated portfolio facts: "
-                            f"{json.dumps(summary)}"
-                        ),
-                    },
-                ],
-            },
-            timeout=45,
+        system_prompt = (
+            "Write exactly five short, useful sentences for a new investor. "
+            "Use plain text, not Markdown. Use only the supplied facts. The "
+            "first sentence must say these are illustrative sample trades, "
+            "not investment advice. The second must name the three largest "
+            "holdings in order, starting with the largest, without rank labels. "
+            "The third must describe the asset-group mix and concentration. "
+            "The fourth must name the strongest gain contributor and largest "
+            "loss contributor among open holdings; if either does not exist, "
+            "say so. The fifth must say whether the open portfolio is up, down, "
+            "or about even compared with sample trade costs. Do not include "
+            "digits, dollar amounts, percentages, predictions, or any other "
+            "claims. Do not use bullets or numbered lists. Use normal spaces "
+            "and punctuation, and keep the explanation specific to the facts."
         )
-        response.raise_for_status()
-        payload = response.json()
-        choices = payload.get("choices")
-        if not choices or not isinstance(choices[0], dict):
-            raise ValueError("OpenRouter returned no completion choices.")
+        user_prompt = (
+            "Calculated portfolio facts: "
+            f"{json.dumps(summary)}"
+        )
 
-        message = choices[0].get("message") or {}
-        content = message.get("content")
-        if not isinstance(content, str) or not content.strip():
-            finish_reason = choices[0].get("finish_reason") or "unknown"
-            raise ValueError(
-                "OpenRouter returned no explanation text "
-                f"(finish reason: {finish_reason})."
-            )
-        content = content.strip()
-        for character in content:
-            if character.isdigit() or character in "$%":
-                raise ValueError(
-                    "The explanation included a number or symbol that should "
-                    "come from the holdings table instead."
+        for attempt in range(2):
+            retry_note = ""
+            if attempt == 1:
+                retry_note = (
+                    " Your previous draft included a digit or numeric symbol. "
+                    "Rewrite it without any digits, numbers, currency symbols, "
+                    "percent signs, bullets, or rank labels."
                 )
-        return content
+
+            response = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                    "X-Title": "Portfolio Explainer",
+                },
+                json={
+                    "model": "deepseek/deepseek-v4.1-flash-1017",
+                    "reasoning": {"effort": "none"},
+                    "temperature": 0.2,
+                    "max_tokens": 320,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": system_prompt + retry_note,
+                        },
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+                timeout=45,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            choices = payload.get("choices")
+            if not choices or not isinstance(choices[0], dict):
+                raise ValueError("OpenRouter returned no completion choices.")
+
+            message = choices[0].get("message") or {}
+            content = message.get("content")
+            if not isinstance(content, str) or not content.strip():
+                finish_reason = choices[0].get("finish_reason") or "unknown"
+                raise ValueError(
+                    "OpenRouter returned no explanation text "
+                    f"(finish reason: {finish_reason})."
+                )
+            content = content.strip()
+
+            has_numeric_content = False
+            for character in content:
+                if character.isdigit() or character in "$%":
+                    has_numeric_content = True
+                    break
+
+            if has_numeric_content:
+                if attempt == 0:
+                    continue
+                raise ValueError(
+                    "The explanation still included a number after one retry."
+                )
+
+            return content
 
     def money(value):
         if value < 0:
