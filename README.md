@@ -16,7 +16,7 @@
 
 **Product:** [Open Portfolio Explainer on Render](https://portfolio-explainer.onrender.com). Choose a sample portfolio from the dropdown to see holdings, latest prices, illustrative gains or losses, a chart, and an AI explanation. Use the question area to ask about the selected portfolio. The trades are generated examples, not real investor accounts.
 
-**Walkthrough video:** Add the WebEx recording link here after recording it.
+**Walkthrough video:** 
 
 To run it locally, install dependencies with `uv sync`, rebuild the database with `uv run python db/build.py`, and start the app with `uv run marimo run app.py`. To download the latest available real prices and rebuild the database in one step, run `uv run python db/refresh_prices.py`.
 
@@ -28,13 +28,13 @@ Set `OPENROUTER_API_KEY` in Render's environment settings. The app requests `dee
 
 ## 3. The person who tried it
 
-Still to complete: ask a real person outside the course to try the live app, then replace this note with:
+- **Who they are (role):** My Sister
 
-- **Who they are (role):** [fill in after asking them]
-- **What they tried:** [fill in what they selected or did]
-- **A question they asked:** [write their actual question]
+- **What they tried:** They tried switching the portfolios to see what they were made up of, as well as interacting with the AI summary and asking the agent questions about the portfolio.
 
-I have not invented a tester or their feedback.
+- **A question they asked:** The question they asked was whether they can uplaod their own holdings. I said not yet. The Portfolio Explainer currently works with built-in sample portfolios, so you can explore how it calculates value, gain/loss, and the AI explanation without sharing any real financial data. Uploading your own holdings isn't supported in this version.
+
+
 
 ## 4. How I know these numbers are right
 
