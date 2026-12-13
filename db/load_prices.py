@@ -59,6 +59,13 @@ def load_prices():
             raise RuntimeError(f"Yahoo Finance returned no valid prices for {ticker}.")
 
     prices.sort(key=lambda row: (int(row["asset_id"]), row["price_date"]))
+    first_price_date = prices[0]["price_date"]
+    last_price_date = prices[0]["price_date"]
+    for price in prices:
+        if price["price_date"] < first_price_date:
+            first_price_date = price["price_date"]
+        if price["price_date"] > last_price_date:
+            last_price_date = price["price_date"]
 
     with open(PRICE_FILE, "w", newline="") as file:
         writer = csv.DictWriter(
@@ -71,7 +78,7 @@ def load_prices():
 
     print(f"Downloaded {len(prices)} closing-price rows from Yahoo Finance.")
     print(f"Download date: {download_date.isoformat()}")
-    print(f"Price dates: {prices[0]['price_date']} through {prices[-1]['price_date']}")
+    print(f"Price dates across all tickers: {first_price_date} through {last_price_date}")
     print(f"Rows skipped because Yahoo Finance returned a missing close: {skipped_rows}")
     print(f"Saved real prices to {PRICE_FILE}")
 
